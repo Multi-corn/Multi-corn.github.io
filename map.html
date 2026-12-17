@@ -16,64 +16,36 @@
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    padding: 16px;
+    margin: 0; padding: 16px;
     font-family: system-ui, "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center;
   }
-  h1 {
-    font-size: 22px;
-    margin: 0 0 10px;
-    text-align: center;
-  }
+  h1 { font-size: 22px; margin: 0 0 10px; text-align: center; }
+
   .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 10px;
-    width: 100%;
-    max-width: 900px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; align-items: center;
+    margin-bottom: 10px; width: 100%; max-width: 900px;
   }
   select, button, label.file-btn {
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    font-size: 14px;
-    cursor: pointer;
+    padding: 8px 12px; border-radius: 10px;
+    border: 1px solid #cbd5e1; background: #fff;
+    font-size: 14px; cursor: pointer;
   }
-  button.primary {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-  }
+  button.primary { background: var(--primary); color: #fff; border: none; }
   button:active { transform: scale(0.97); }
 
   .hud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    align-items: center;
-    justify-content: center;
-    background: var(--card);
-    padding: 10px 16px;
-    border-radius: 14px;
-    box-shadow: 0 4px 14px rgba(0,0,0,.06);
-    margin-bottom: 12px;
-    font-size: 15px;
-    font-weight: 600;
+    display: flex; flex-wrap: wrap; gap: 14px;
+    align-items: center; justify-content: center;
+    background: var(--card); padding: 10px 16px;
+    border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06);
+    margin-bottom: 12px; font-size: 15px; font-weight: 600;
   }
   .hud .target {
-    font-size: 22px;
-    color: #d97706;
-    min-width: 90px;
-    text-align: center;
+    font-size: 22px; color: #d97706;
+    min-width: 90px; text-align: center;
   }
   .hud span.num { color: var(--primary); }
 
@@ -93,96 +65,79 @@
     line-height: 0;
   }
   .map-stage img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 10px;
+    width: 100%; height: auto;
+    display: block; border-radius: 10px;
     pointer-events: none;
   }
 
-  /* 点击层 */
   .click-layer {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     cursor: crosshair;
+    z-index: 3;
+  }
+  #markLayer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 5;
   }
 
-  /* 已完成的标记 */
   .done-mark {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
+    width: 22px; height: 22px; border-radius: 50%;
     background: rgba(22, 163, 74, 0.92);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    color: #fff; font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 8px rgba(0,0,0,.3);
-    pointer-events: none;
     animation: pop .25s ease-out;
-    z-index: 5;
   }
   @keyframes pop {
     0% { transform: translate(-50%,-50%) scale(.3); opacity: 0; }
     100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
   }
 
-  /* 错误闪烁圈 */
-  .wrong-ring {
+  .wrong-ring, .ok-ring {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: 44px;
-    height: 44px;
     border-radius: 50%;
-    border: 4px solid var(--bad);
-    pointer-events: none;
     animation: ringOut .45s ease-out forwards;
-    z-index: 6;
+  }
+  .wrong-ring {
+    width: 44px; height: 44px;
+    border: 4px solid var(--bad);
+  }
+  .ok-ring {
+    width: 38px; height: 38px;
+    border: 3px solid var(--ok);
   }
   @keyframes ringOut {
     0% { opacity: 1; transform: translate(-50%,-50%) scale(.5); }
     100% { opacity: 0; transform: translate(-50%,-50%) scale(1.8); }
   }
 
-  /* 正确脉冲圈 */
-  .ok-ring {
+  .debug-dot {
     position: absolute;
-    transform: translate(-50%, -50%);
-    width: 38px;
-    height: 38px;
+    width: 6px; height: 6px;
+    background: #111;
+    border: 1px solid #fff;
     border-radius: 50%;
-    border: 3px solid var(--ok);
-    pointer-events: none;
-    animation: ringOut .45s ease-out forwards;
-    z-index: 6;
+    transform: translate(-50%, -50%);
+    opacity: .75;
   }
 
   .tip {
-    max-width: 760px;
-    margin-top: 12px;
-    font-size: 13px;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.6;
+    max-width: 760px; margin-top: 12px;
+    font-size: 13px; color: var(--muted);
+    text-align: center; line-height: 1.6;
   }
-
   .hidden { display: none !important; }
 
   .file-fallback {
-    padding: 28px 16px;
-    text-align: center;
-    border: 2px dashed #cbd5e1;
-    border-radius: 12px;
-    background: #f8fafc;
-    font-size: 14px;
-    color: #475569;
+    padding: 28px 16px; text-align: center;
+    border: 2px dashed #cbd5e1; border-radius: 12px;
+    background: #f8fafc; font-size: 14px; color: #475569;
     line-height: 1.8;
   }
-  .file-fallback input { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -209,6 +164,11 @@
     更换地图图片
     <input type="file" id="imgFile" accept="image/*" class="hidden">
   </label>
+
+  <label class="file-btn">
+    <input type="checkbox" id="debugToggle">
+    显示热区中心
+  </label>
 </div>
 
 <div class="hud">
@@ -226,8 +186,8 @@
 
     <div class="file-fallback" id="fallback">
       未找到地图图片 <code>france-map.jpg</code> / <code>france-map.png</code><br>
-      请选择你上传的那张法国邮编原图：
-      <br>
+      请选择法国邮编原图：
+      <br><br>
       <input type="file" id="fallbackFile" accept="image/*">
     </div>
   </div>
@@ -235,117 +195,110 @@
 
 <div class="tip">
   玩法：按目标顺序，在地图上找到对应编号的省份并点击。
-  地图包含法国本土 01–95（不含科西嘉 20）。巴黎周边（75/92/93/94）较小，已做就近圆心判定。
+  已修正 17 滨海夏朗德等西部坐标，并改为就近省份吸附判定。
 </div>
 
 <script>
-// =========================================================
-// 1. 省份数据：编号 + 中文名（方便提示） + 在原图上的百分比圆心
-//    坐标按原图 798×841 比例估算，使用百分比自适应缩放
-// =========================================================
 const PROVINCES = [
-  { code: "01", name: "安省", x: 74.5, y: 49.5 },
-  { code: "02", name: "埃纳省", x: 60.0, y: 15.5 },
-  { code: "03", name: "阿列省", x: 54.5, y: 48.0 },
-  { code: "04", name: "上普罗旺斯阿尔卑斯", x: 77.0, y: 70.0 },
-  { code: "05", name: "上阿尔卑斯", x: 79.0, y: 65.0 },
-  { code: "06", name: "滨海阿尔卑斯", x: 84.0, y: 75.0 },
-  { code: "07", name: "阿尔代什", x: 66.0, y: 64.5 },
-  { code: "08", name: "阿登省", x: 66.0, y: 16.5 },
-  { code: "09", name: "阿列日", x: 43.0, y: 83.0 },
-  { code: "10", name: "奥布省", x: 62.0, y: 30.0 },
-  { code: "11", name: "奥德省", x: 51.0, y: 83.0 },
-  { code: "12", name: "阿韦龙", x: 49.0, y: 69.5 },
-  { code: "13", name: "罗讷河口", x: 65.0, y: 80.5 },
-  { code: "14", name: "卡尔瓦多斯", x: 31.5, y: 20.0 },
-  { code: "15", name: "康塔尔", x: 52.5, y: 63.5 },
-  { code: "16", name: "夏朗德", x: 32.0, y: 53.5 },
-  { code: "17", name: "滨海夏朗德", x: 25.0, y: 52.5 },
-  { code: "18", name: "谢尔省", x: 51.5, y: 41.0 },
-  { code: "19", name: "科雷兹", x: 47.0, y: 59.0 },
-  { code: "21", name: "科多尔", x: 63.0, y: 37.5 },
-  { code: "22", name: "阿摩尔滨海", x: 18.0, y: 28.5 },
-  { code: "23", name: "克勒兹", x: 46.0, y: 51.0 },
-  { code: "24", name: "多尔多涅", x: 37.0, y: 59.5 },
-  { code: "25", name: "杜省", x: 80.0, y: 40.0 },
-  { code: "26", name: "德龙省", x: 69.5, y: 68.0 },
-  { code: "27", name: "厄尔省", x: 41.0, y: 20.5 },
-  { code: "28", name: "厄尔-卢瓦", x: 41.5, y: 26.0 },
-  { code: "29", name: "菲尼斯泰尔", x: 7.5, y: 27.0 },
-  { code: "30", name: "加尔省", x: 62.0, y: 76.5 },
-  { code: "31", name: "上加龙", x: 38.0, y: 78.5 },
-  { code: "32", name: "热尔省", x: 35.0, y: 73.5 },
-  { code: "33", name: "吉伦特", x: 28.0, y: 63.5 },
-  { code: "34", name: "埃罗省", x: 56.0, y: 79.5 },
-  { code: "35", name: "伊勒-维莱讷", x: 25.0, y: 30.5 },
-  { code: "36", name: "安德尔省", x: 44.5, y: 43.5 },
-  { code: "37", name: "安德尔-卢瓦尔", x: 39.0, y: 40.5 },
-  { code: "38", name: "伊泽尔", x: 74.0, y: 56.5 },
-  { code: "39", name: "汝拉省", x: 73.5, y: 43.5 },
-  { code: "40", name: "朗德省", x: 28.0, y: 73.0 },
-  { code: "41", name: "卢瓦-谢尔", x: 44.0, y: 37.5 },
-  { code: "42", name: "卢瓦尔省", x: 61.5, y: 53.5 },
-  { code: "43", name: "上卢瓦尔", x: 57.0, y: 60.0 },
-  { code: "44", name: "卢瓦尔-大西洋", x: 20.0, y: 39.5 },
-  { code: "45", name: "卢瓦雷", x: 49.0, y: 34.5 },
-  { code: "46", name: "洛特省", x: 42.0, y: 66.5 },
-  { code: "47", name: "洛特-加龙", x: 36.0, y: 67.5 },
-  { code: "48", name: "洛泽尔", x: 58.0, y: 66.5 },
-  { code: "49", name: "曼恩-卢瓦尔", x: 31.5, y: 38.0 },
-  { code: "50", name: "芒什省", x: 24.5, y: 22.0 },
-  { code: "51", name: "马恩省", x: 60.5, y: 25.5 },
-  { code: "52", name: "上马恩", x: 67.0, y: 31.5 },
-  { code: "53", name: "马耶讷", x: 30.0, y: 30.5 },
-  { code: "54", name: "默尔特-摩泽尔", x: 74.5, y: 25.5 },
-  { code: "55", name: "默兹省", x: 70.5, y: 21.5 },
-  { code: "56", name: "莫尔比昂", x: 17.0, y: 34.0 },
-  { code: "57", name: "摩泽尔", x: 79.0, y: 21.5 },
-  { code: "58", name: "涅夫勒", x: 56.0, y: 43.5 },
-  { code: "59", name: "北部省", x: 57.0, y: 7.0 },
-  { code: "60", name: "瓦兹省", x: 50.5, y: 17.5 },
-  { code: "61", name: "奥恩省", x: 34.0, y: 24.0 },
-  { code: "62", name: "加来海峡", x: 47.5, y: 6.5 },
-  { code: "63", name: "多姆山", x: 49.0, y: 55.5 },
-  { code: "64", name: "大西洋比利牛斯", x: 28.0, y: 82.0 },
-  { code: "65", name: "上比利牛斯", x: 35.0, y: 83.0 },
-  { code: "66", name: "东比利牛斯", x: 51.0, y: 88.0 },
-  { code: "67", name: "下莱茵", x: 86.0, y: 25.5 },
-  { code: "68", name: "上莱茵", x: 84.0, y: 33.5 },
-  { code: "69", name: "罗讷省", x: 65.5, y: 51.5 },
-  { code: "70", name: "上索恩", x: 75.5, y: 36.0 },
-  { code: "71", name: "索恩-卢瓦尔", x: 64.0, y: 45.5 },
-  { code: "72", name: "萨尔特", x: 36.5, y: 31.0 },
-  { code: "73", name: "萨瓦省", x: 79.0, y: 56.5 },
-  { code: "74", name: "上萨瓦", x: 80.0, y: 51.5 },
-  { code: "75", name: "巴黎", x: 48.5, y: 26.6 },
-  { code: "76", name: "滨海塞纳", x: 40.5, y: 15.0 },
-  { code: "77", name: "塞纳-马恩", x: 54.0, y: 27.0 },
-  { code: "78", name: "伊夫林", x: 44.2, y: 25.8 },
-  { code: "79", name: "德塞夫勒", x: 31.0, y: 45.5 },
-  { code: "80", name: "索姆省", x: 48.0, y: 12.0 },
-  { code: "81", name: "塔恩省", x: 45.0, y: 77.0 },
-  { code: "82", name: "塔恩-加龙", x: 41.0, y: 72.5 },
-  { code: "83", name: "瓦尔省", x: 74.0, y: 81.0 },
-  { code: "84", name: "沃克吕兹", x: 70.0, y: 76.0 },
-  { code: "85", name: "旺代省", x: 24.5, y: 44.5 },
-  { code: "86", name: "维埃纳", x: 36.5, y: 46.5 },
-  { code: "87", name: "上维埃纳", x: 40.0, y: 51.5 },
-  { code: "88", name: "孚日省", x: 76.0, y: 30.5 },
-  { code: "89", name: "约讷省", x: 58.0, y: 34.0 },
-  { code: "90", name: "贝尔福地区", x: 81.0, y: 35.5 },
-  { code: "91", name: "埃松省", x: 48.0, y: 29.0 },
-  { code: "92", name: "上塞纳", x: 47.6, y: 25.6 },
-  { code: "93", name: "塞纳-圣但尼", x: 49.2, y: 25.6 },
-  { code: "94", name: "马恩河谷", x: 49.0, y: 27.2 },
-  { code: "95", name: "瓦兹河谷", x: 48.0, y: 23.5 }
+  { code: "01", name: "安省", x: 74.5, y: 50.5 },
+  { code: "02", name: "埃纳省", x: 60.0, y: 16.5 },
+  { code: "03", name: "阿列省", x: 54.5, y: 49.0 },
+  { code: "04", name: "上普罗旺斯阿尔卑斯", x: 77.0, y: 70.5 },
+  { code: "05", name: "上阿尔卑斯", x: 79.0, y: 65.5 },
+  { code: "06", name: "滨海阿尔卑斯", x: 84.0, y: 75.5 },
+  { code: "07", name: "阿尔代什", x: 66.0, y: 65.5 },
+  { code: "08", name: "阿登省", x: 66.0, y: 17.5 },
+  { code: "09", name: "阿列日", x: 43.0, y: 83.5 },
+  { code: "10", name: "奥布省", x: 62.0, y: 31.0 },
+  { code: "11", name: "奥德省", x: 51.0, y: 83.5 },
+  { code: "12", name: "阿韦龙", x: 49.0, y: 70.5 },
+  { code: "13", name: "罗讷河口", x: 65.0, y: 81.0 },
+  { code: "14", name: "卡尔瓦多斯", x: 31.5, y: 21.5 },
+  { code: "15", name: "康塔尔", x: 52.5, y: 64.5 },
+  { code: "16", name: "夏朗德", x: 33.5, y: 56.5 },
+  { code: "17", name: "滨海夏朗德", x: 27.2, y: 56.5 },
+  { code: "18", name: "谢尔省", x: 51.5, y: 43.5 },
+  { code: "19", name: "科雷兹", x: 47.0, y: 60.0 },
+  { code: "21", name: "科多尔", x: 63.0, y: 38.5 },
+  { code: "22", name: "阿摩尔滨海", x: 17.5, y: 29.0 },
+  { code: "23", name: "克勒兹", x: 50.0, y: 53.5 },
+  { code: "24", name: "多尔多涅", x: 40.0, y: 61.0 },
+  { code: "25", name: "杜省", x: 80.0, y: 41.0 },
+  { code: "26", name: "德龙省", x: 69.5, y: 69.0 },
+  { code: "27", name: "厄尔省", x: 41.5, y: 21.5 },
+  { code: "28", name: "厄尔-卢瓦", x: 41.5, y: 28.0 },
+  { code: "29", name: "菲尼斯泰尔", x: 7.5, y: 27.5 },
+  { code: "30", name: "加尔省", x: 62.0, y: 77.0 },
+  { code: "31", name: "上加龙", x: 38.0, y: 79.0 },
+  { code: "32", name: "热尔省", x: 35.0, y: 74.0 },
+  { code: "33", name: "吉伦特", x: 28.5, y: 65.5 },
+  { code: "34", name: "埃罗省", x: 56.0, y: 80.0 },
+  { code: "35", name: "伊勒-维莱讷", x: 24.5, y: 31.5 },
+  { code: "36", name: "安德尔省", x: 44.5, y: 45.5 },
+  { code: "37", name: "安德尔-卢瓦尔", x: 39.5, y: 42.5 },
+  { code: "38", name: "伊泽尔", x: 74.0, y: 57.5 },
+  { code: "39", name: "汝拉省", x: 73.5, y: 44.5 },
+  { code: "40", name: "朗德省", x: 28.0, y: 73.5 },
+  { code: "41", name: "卢瓦-谢尔", x: 44.5, y: 39.5 },
+  { code: "42", name: "卢瓦尔省", x: 61.5, y: 54.5 },
+  { code: "43", name: "上卢瓦尔", x: 57.0, y: 61.0 },
+  { code: "44", name: "卢瓦尔-大西洋", x: 19.5, y: 41.5 },
+  { code: "45", name: "卢瓦雷", x: 49.5, y: 36.0 },
+  { code: "46", name: "洛特省", x: 42.0, y: 67.5 },
+  { code: "47", name: "洛特-加龙", x: 36.0, y: 68.5 },
+  { code: "48", name: "洛泽尔", x: 58.0, y: 67.5 },
+  { code: "49", name: "曼恩-卢瓦尔", x: 30.5, y: 40.0 },
+  { code: "50", name: "芒什省", x: 24.5, y: 23.5 },
+  { code: "51", name: "马恩省", x: 60.5, y: 26.5 },
+  { code: "52", name: "上马恩", x: 67.0, y: 32.5 },
+  { code: "53", name: "马耶讷", x: 29.5, y: 32.0 },
+  { code: "54", name: "默尔特-摩泽尔", x: 74.5, y: 26.5 },
+  { code: "55", name: "默兹省", x: 70.5, y: 22.5 },
+  { code: "56", name: "莫尔比昂", x: 16.5, y: 34.5 },
+  { code: "57", name: "摩泽尔", x: 79.0, y: 22.5 },
+  { code: "58", name: "涅夫勒", x: 56.0, y: 44.5 },
+  { code: "59", name: "北部省", x: 57.0, y: 8.0 },
+  { code: "60", name: "瓦兹省", x: 50.5, y: 18.5 },
+  { code: "61", name: "奥恩省", x: 34.0, y: 25.5 },
+  { code: "62", name: "加来海峡", x: 47.5, y: 7.5 },
+  { code: "63", name: "多姆山", x: 49.0, y: 56.5 },
+  { code: "64", name: "大西洋比利牛斯", x: 28.0, y: 82.5 },
+  { code: "65", name: "上比利牛斯", x: 35.0, y: 83.5 },
+  { code: "66", name: "东比利牛斯", x: 51.0, y: 88.5 },
+  { code: "67", name: "下莱茵", x: 86.0, y: 26.5 },
+  { code: "68", name: "上莱茵", x: 84.0, y: 34.5 },
+  { code: "69", name: "罗讷省", x: 65.5, y: 52.5 },
+  { code: "70", name: "上索恩", x: 75.5, y: 37.0 },
+  { code: "71", name: "索恩-卢瓦尔", x: 64.0, y: 46.5 },
+  { code: "72", name: "萨尔特", x: 36.5, y: 33.0 },
+  { code: "73", name: "萨瓦省", x: 79.0, y: 57.5 },
+  { code: "74", name: "上萨瓦", x: 80.0, y: 52.5 },
+  { code: "75", name: "巴黎", x: 48.5, y: 27.0 },
+  { code: "76", name: "滨海塞纳", x: 40.5, y: 16.5 },
+  { code: "77", name: "塞纳-马恩", x: 54.0, y: 27.5 },
+  { code: "78", name: "伊夫林", x: 44.2, y: 26.2 },
+  { code: "79", name: "德塞夫勒", x: 31.5, y: 49.5 },
+  { code: "80", name: "索姆省", x: 48.0, y: 13.0 },
+  { code: "81", name: "塔恩省", x: 45.0, y: 77.5 },
+  { code: "82", name: "塔恩-加龙", x: 41.0, y: 73.5 },
+  { code: "83", name: "瓦尔省", x: 74.0, y: 81.5 },
+  { code: "84", name: "沃克吕兹", x: 70.0, y: 76.5 },
+  { code: "85", name: "旺代省", x: 24.5, y: 48.5 },
+  { code: "86", name: "维埃纳", x: 38.5, y: 50.5 },
+  { code: "87", name: "上维埃纳", x: 42.5, y: 54.5 },
+  { code: "88", name: "孚日省", x: 76.0, y: 31.5 },
+  { code: "89", name: "约讷省", x: 58.0, y: 35.0 },
+  { code: "90", name: "贝尔福地区", x: 81.0, y: 36.5 },
+  { code: "91", name: "埃松省", x: 48.0, y: 29.5 },
+  { code: "92", name: "上塞纳", x: 47.6, y: 26.2 },
+  { code: "93", name: "塞纳-圣但尼", x: 49.2, y: 26.2 },
+  { code: "94", name: "马恩河谷", x: 49.0, y: 27.8 },
+  { code: "95", name: "瓦兹河谷", x: 48.0, y: 24.0 }
 ];
 
-// 巴黎周边几个很小的省，给较小权重/半径，防止误点
 const SMALL_CODES = new Set(["75", "92", "93", "94", "90"]);
+const H_OVER_W = 841 / 798; // 原图高/宽 ≈ 1.054
 
-// =========================================================
-// 2. 状态与 DOM
-// =========================================================
 const mapStage = document.getElementById("mapStage");
 const mapImg = document.getElementById("mapImg");
 const clickLayer = document.getElementById("clickLayer");
@@ -356,8 +309,9 @@ const timeEl = document.getElementById("timeEl");
 const errEl = document.getElementById("errEl");
 const progEl = document.getElementById("progEl");
 const targetEl = document.getElementById("targetEl");
+const debugToggle = document.getElementById("debugToggle");
 
-let targetList = [];     // 要点的编号列表
+let targetList = [];
 let currentIndex = 0;
 let errors = 0;
 let startTime = 0;
@@ -365,9 +319,6 @@ let timerId = null;
 let running = false;
 let finished = false;
 
-// =========================================================
-// 3. 图片加载（自动尝试常见文件名，失败则手动选图）
-// =========================================================
 const CANDIDATE_IMAGES = [
   "france-map.jpg",
   "france-map.png",
@@ -389,20 +340,20 @@ function tryLoadImage(index = 0) {
   test.onload = () => {
     mapImg.src = url;
     fallback.classList.add("hidden");
+    renderDebugDots();
   };
   test.onerror = () => tryLoadImage(index + 1);
   test.src = url + "?t=" + Date.now();
 }
 
-mapImg.onerror = () => {
-  fallback.classList.remove("hidden");
-};
+mapImg.onerror = () => fallback.classList.remove("hidden");
 
 document.getElementById("fallbackFile").addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   mapImg.src = URL.createObjectURL(file);
   fallback.classList.add("hidden");
+  renderDebugDots();
 });
 
 document.getElementById("imgFile").addEventListener("change", (e) => {
@@ -410,13 +361,26 @@ document.getElementById("imgFile").addEventListener("change", (e) => {
   if (!file) return;
   mapImg.src = URL.createObjectURL(file);
   fallback.classList.add("hidden");
+  renderDebugDots();
 });
+
+function renderDebugDots() {
+  markLayer.querySelectorAll(".debug-dot").forEach(el => el.remove());
+  if (!debugToggle.checked) return;
+  PROVINCES.forEach(p => {
+    const dot = document.createElement("div");
+    dot.className = "debug-dot";
+    dot.style.left = p.x + "%";
+    dot.style.top = p.y + "%";
+    dot.title = `${p.code} ${p.name}`;
+    markLayer.appendChild(dot);
+  });
+}
+
+debugToggle.addEventListener("change", renderDebugDots);
 
 tryLoadImage();
 
-// =========================================================
-// 4. 音效（Web Audio，无需音频文件）
-// =========================================================
 let audioCtx = null;
 function beep(freq = 660, duration = 0.08, type = "sine", gainValue = 0.08) {
   try {
@@ -438,18 +402,13 @@ function playCorrect() {
   beep(760, 0.07, "sine", 0.08);
   setTimeout(() => beep(980, 0.08, "sine", 0.07), 55);
 }
-function playWrong() {
-  beep(180, 0.16, "sawtooth", 0.09);
-}
+function playWrong() { beep(180, 0.16, "sawtooth", 0.09); }
 function playWin() {
   [523, 659, 784, 1046].forEach((f, i) => {
     setTimeout(() => beep(f, 0.14, "sine", 0.08), i * 90);
   });
 }
 
-// =========================================================
-// 5. 游戏逻辑
-// =========================================================
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -473,6 +432,7 @@ function startGame() {
   timeEl.textContent = "0.0";
   errEl.textContent = "0";
   markLayer.innerHTML = "";
+  renderDebugDots();
 
   const mode = document.getElementById("mode").value;
   const count = parseInt(document.getElementById("level").value, 10);
@@ -489,7 +449,6 @@ function startGame() {
   if (mode === "asc") {
     picked.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   }
-  // random 模式保持随机顺序
 
   targetList = picked;
   progEl.textContent = `0/${targetList.length}`;
@@ -533,28 +492,28 @@ function addDoneMark(xPercent, yPercent) {
   markLayer.appendChild(mark);
 }
 
-// 根据点击位置找最近的省份（百分比坐标）
+// 核心修复：全局最近省份吸附 + 正确宽高比 + 小省优先
 function findNearestProvince(clickXRatio, clickYRatio) {
   let best = null;
   let bestScore = Infinity;
 
   for (const p of PROVINCES) {
     const dx = clickXRatio - p.x / 100;
-    const dy = clickYRatio - p.y / 100;
-    // 地图宽高比约 798/841，修正 y 轴比例
-    const aspectCompensation = 798 / 841;
-    const dist = Math.sqrt(dx * dx + (dy * aspectCompensation) * (dy * aspectCompensation));
+    const dy = (clickYRatio - p.y / 100) * H_OVER_W;
+    const dist = Math.sqrt(dx * dx + dy * dy);
 
-    // 微小省份给一点容差惩罚/权重修正
-    const radius = SMALL_CODES.has(p.code) ? 0.032 : 0.055;
-    if (dist > radius) continue;
+    // 小省份权重更小，优先命中
+    const weight = SMALL_CODES.has(p.code) ? 0.86 : 1.0;
+    const score = dist * weight;
 
-    const score = dist / (SMALL_CODES.has(p.code) ? 0.82 : 1.0);
     if (score < bestScore) {
       bestScore = score;
       best = p;
     }
   }
+
+  // 只有点在远离本土的空白/海洋才判 null
+  if (bestScore > 0.10) return null;
   return best;
 }
 
@@ -566,7 +525,6 @@ clickLayer.addEventListener("click", (e) => {
   const mode = document.getElementById("mode").value;
   const hit = findNearestProvince(xRatio, yRatio);
 
-  // 自由探索模式：点中谁就提示谁
   if (mode === "free") {
     if (hit) {
       targetEl.textContent = `${hit.code} ${hit.name}`;
@@ -585,7 +543,6 @@ clickLayer.addEventListener("click", (e) => {
   const expectedProvince = getProvinceByCode(expectedCode);
 
   if (hit && hit.code === expectedCode) {
-    // 正确
     playCorrect();
     addRing(expectedProvince.x, expectedProvince.y, "ok-ring");
     addDoneMark(expectedProvince.x, expectedProvince.y);
@@ -599,7 +556,6 @@ clickLayer.addEventListener("click", (e) => {
       updateTargetDisplay();
     }
   } else {
-    // 错误
     errors++;
     errEl.textContent = errors;
     playWrong();
@@ -624,7 +580,6 @@ document.getElementById("restartBtn").addEventListener("click", startGame);
 document.getElementById("level").addEventListener("change", startGame);
 document.getElementById("mode").addEventListener("change", startGame);
 
-// 初始化
 startGame();
 </script>
 </body>
