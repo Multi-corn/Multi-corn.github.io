@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>法国邮编舒尔特方格</title>
+<style>
+  :root {
+    --orange: #ffa630;
+    --lime: #b7ef1f;
+    --cyan: #8be9fd;
+    --green: #19b34b;
+    --blue: #0096ff;
+  }
+  body {
+    margin: 0; padding: 20px;
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+    background: #f4f7fb; color: #222;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  h1 { font-size: 22px; margin: 0 0 10px; }
+  .panel {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  select, button {
+    padding: 8px 14px; border-radius: 10px;
+    border: 1px solid #ccd; background: #fff;
+    font-size: 15px; cursor: pointer;
+  }
+  button.primary { background: #2563eb; color: #fff; border: none; }
+  .stats {
+    display: flex; gap: 18px; margin-bottom: 12px;
+    font-size: 16px; font-weight: 600;
+  }
+  .stats span { color: #2563eb; }
+  #grid {
+    display: grid; gap: 8px;
+    background: #fff; padding: 10px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.08);
+  }
+  .cell {
+    width: 78px; height: 78px;
+    border-radius: 12px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 800; font-size: 22px;
+    cursor: pointer; user-select: none;
+    transition: transform .08s, opacity .2s, box-shadow .1s;
+    border: 2px solid rgba(0,0,0,.12);
+    position: relative;
+  }
+  .cell small {
+    font-size: 10px; font-weight: 500; opacity: .75;
+    margin-top: 2px;
+  }
+  .cell:active { transform: scale(.95); }
+  .cell.done { opacity: .25; pointer-events: none; }
+  .cell.wrong { animation: shake .25s; box-shadow: 0 0 0 3px #ef4444; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .tip { color:#666; font-size:13px; margin-top:12px; text-align:center; max-width:520px; }
+  @media (max-width: 520px) {
+    .cell { width: 62px; height: 62px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🇫🇷 法国邮编舒尔特方格</h1>
+
+<div class="panel">
+  <select id="size">
+    <option value="3">3×3（简单）</option>
+    <option value="4">4×4（中等）</option>
+    <option value="5" selected>5×5（经典）</option>
+  </select>
+  <select id="mode">
+    <option value="seq">传统模式：按 1→N 点击</option>
+    <option value="postal" selected>邮编模式：按邮编升序点击</option>
+  </select>
+  <button class="primary" id="restart">重新开始</button>
+</div>
+
+<div class="stats">
+  <div>时间：<span id="time">0.0</span>s</div>
+  <div>错误：<span id="err">0</span></div>
+  <div>目标：<span id="target">-</span></div>
+</div>
+
+<div id="grid"></div>
+<div class="tip">
+  提示：邮编模式下，每次按当前最小未点击邮编顺序查找。配色对应地图大区色块（橙/黄绿/青/绿/蓝）。
+</div>
+
+<script>
+// 法国本土省份邮编前两位（不含20科西嘉）
+const POSTALS = [];
+for (let i = 1; i <= 95; i++) {
+  if (i !== 20) POSTALS.push(String(i).padStart(2, '0'));
+}
+
+// 近似还原地图配色分区
+const ORANGE = ['75','77','78','91','92','93','94','95'];
+const BLUE   = ['04','05','06','09','11','64','65','66'];
+const GREEN  = ['07','12','13','26','29','30','31','32','33','34','39','40','43','46','47','48','73','74','81','82','83','84'];
+const LIME   = ['02','08','10','14','18','27','28','36','37','41','45','51','59','60','61','62','72','76','80','89'];
+
+function colorOf(code) {
+  if (ORANGE.includes(code)) return 'var(--orange)';
+  if (BLUE.includes(code))   return 'var(--blue)';
+  if (GREEN.includes(code))  return 'var(--green)';
+  if (LIME.includes(code))   return 'var(--lime)';
+  return 'var(--cyan)';
+}
+
+let n = 25, mode = 'postal';
+let order = [];      // 正确点击顺序（数字或邮编字符串）
+let clicked = 0, errors = 0;
+let timer = null, startTime = 0, running = false;
+
+const gridEl = document.getElementById('grid');
+const timeEl = document.getElementById('time');
+const errEl = document.getElementById('err');
+const targetEl = document.getElementById('target');
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startGame() {
+  const size = parseInt(document.getElementById('size').value, 10);
+  n = size * size;
+  mode = document.getElementById('mode').value;
+
+  clearInterval(timer);
+  running = false;
+  clicked = 0; errors = 0;
+  timeEl.textContent = '0.0';
+  errEl.textContent = '0';
+
+  let cells = [];
+
+  if (mode === 'seq') {
+    // 传统：1..N
+    for (let i = 1; i <= n; i++) {
+      cells.push({ key: String(i), main: i, sub: '' });
+    }
+    order = Array.from({length: n}, (_, i) => String(i + 1));
+  } else {
+    // 邮编升序：随机抽 n 个邮编
+    const picked = shuffle([...POSTALS]).slice(0, n);
+    cells = picked.map(code => ({
+      key: code,
+      main: code,
+      sub: 'FR'
+    }));
+    order = [...picked].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  }
+
+  shuffle(cells);
+
+  gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+  gridEl.innerHTML = '';
+
+  cells.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'cell';
+    div.dataset.key = c.key;
+    div.style.background = mode === 'postal'
+      ? colorOf(c.key)
+      : colorOf(POSTALS[Math.floor(Math.random()*POSTALS.length)]);
+    div.innerHTML = `<div>${c.main}</div><small>${c.sub}</small>`;
+
+    div.addEventListener('click', () => handleClick(div, c.key));
+    gridEl.appendChild(div);
+  });
+
+  targetEl.textContent = order[0];
+}
+
+function handleClick(el, key) {
+  if (!running) {
+    running = true;
+    startTime = performance.now();
+    timer = setInterval(() => {
+      timeEl.textContent = ((performance.now() - startTime) / 1000).toFixed(1);
+    }, 100);
+  }
+
+  const expected = order[clicked];
+  if (key === expected) {
+    el.classList.add('done');
+    clicked++;
+    if (clicked === order.length) {
+      clearInterval(timer);
+      running = false;
+      targetEl.textContent = '完成 🎉';
+      timeEl.textContent = ((performance.now() - startTime) / 1000).toFixed(1);
+    } else {
+      targetEl.textContent = order[clicked];
+    }
+  } else {
+    errors++;
+    errEl.textContent = errors;
+    el.classList.remove('wrong');
+    void el.offsetWidth;
+    el.classList.add('wrong');
+  }
+}
+
+document.getElementById('restart').onclick = startGame;
+document.getElementById('size').onchange = startGame;
+document.getElementById('mode').onchange = startGame;
+
+startGame();
+</script>
+</body>
+</html>
