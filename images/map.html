@@ -297,6 +297,7 @@ const PROVINCES = [
 ];
 
 const SMALL_CODES = new Set(["75", "92", "93", "94", "90"]);
+const QUIZ_POOL = PROVINCES.filter(p => !EXCLUDED_FOR_QUIZ.has(p.code));
 const H_OVER_W = 841 / 798; // 原图高/宽 ≈ 1.054
 
 const mapStage = document.getElementById("mapStage");
@@ -444,7 +445,7 @@ function startGame() {
     return;
   }
 
-  const picked = shuffle(PROVINCES).slice(0, count).map(p => p.code);
+  const picked = shuffle(QUIZ_POOL).slice(0, count).map(p => p.code);
 
   if (mode === "asc") {
     picked.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
