@@ -3,225 +3,628 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>法国邮编舒尔特方格</title>
+<title>法国邮编地图舒尔特方格</title>
 <style>
   :root {
-    --orange: #ffa630;
-    --lime: #b7ef1f;
-    --cyan: #8be9fd;
-    --green: #19b34b;
-    --blue: #0096ff;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --ok: #16a34a;
+    --bad: #ef4444;
+    --text: #1f2937;
+    --muted: #6b7280;
   }
+  * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 20px;
+    margin: 0;
+    padding: 16px;
     font-family: system-ui, "Microsoft YaHei", sans-serif;
-    background: #f4f7fb; color: #222;
-    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  h1 { font-size: 22px; margin: 0 0 10px; }
-  .panel {
-    display: flex; flex-wrap: wrap; gap: 10px;
-    align-items: center; justify-content: center;
+  h1 {
+    font-size: 22px;
+    margin: 0 0 10px;
+    text-align: center;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+    width: 100%;
+    max-width: 900px;
+  }
+  select, button, label.file-btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+  }
+  button:active { transform: scale(0.97); }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    padding: 10px 16px;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
     margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
   }
-  select, button {
-    padding: 8px 14px; border-radius: 10px;
-    border: 1px solid #ccd; background: #fff;
-    font-size: 15px; cursor: pointer;
+  .hud .target {
+    font-size: 22px;
+    color: #d97706;
+    min-width: 90px;
+    text-align: center;
   }
-  button.primary { background: #2563eb; color: #fff; border: none; }
-  .stats {
-    display: flex; gap: 18px; margin-bottom: 12px;
-    font-size: 16px; font-weight: 600;
-  }
-  .stats span { color: #2563eb; }
-  #grid {
-    display: grid; gap: 8px;
-    background: #fff; padding: 10px;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.08);
-  }
-  .cell {
-    width: 78px; height: 78px;
-    border-radius: 12px;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    font-weight: 800; font-size: 22px;
-    cursor: pointer; user-select: none;
-    transition: transform .08s, opacity .2s, box-shadow .1s;
-    border: 2px solid rgba(0,0,0,.12);
+  .hud span.num { color: var(--primary); }
+
+  .stage-wrap {
     position: relative;
+    width: min(94vw, 760px);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.09);
+    padding: 8px;
+    overflow: hidden;
+    user-select: none;
   }
-  .cell small {
-    font-size: 10px; font-weight: 500; opacity: .75;
-    margin-top: 2px;
+  .map-stage {
+    position: relative;
+    width: 100%;
+    line-height: 0;
   }
-  .cell:active { transform: scale(.95); }
-  .cell.done { opacity: .25; pointer-events: none; }
-  .cell.wrong { animation: shake .25s; box-shadow: 0 0 0 3px #ef4444; }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    75% { transform: translateX(4px); }
+  .map-stage img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    pointer-events: none;
   }
-  .tip { color:#666; font-size:13px; margin-top:12px; text-align:center; max-width:520px; }
-  @media (max-width: 520px) {
-    .cell { width: 62px; height: 62px; font-size: 18px; }
+
+  /* 点击层 */
+  .click-layer {
+    position: absolute;
+    inset: 0;
+    cursor: crosshair;
   }
+
+  /* 已完成的标记 */
+  .done-mark {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(22, 163, 74, 0.92);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 8px rgba(0,0,0,.3);
+    pointer-events: none;
+    animation: pop .25s ease-out;
+    z-index: 5;
+  }
+  @keyframes pop {
+    0% { transform: translate(-50%,-50%) scale(.3); opacity: 0; }
+    100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  }
+
+  /* 错误闪烁圈 */
+  .wrong-ring {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 4px solid var(--bad);
+    pointer-events: none;
+    animation: ringOut .45s ease-out forwards;
+    z-index: 6;
+  }
+  @keyframes ringOut {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(.5); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.8); }
+  }
+
+  /* 正确脉冲圈 */
+  .ok-ring {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid var(--ok);
+    pointer-events: none;
+    animation: ringOut .45s ease-out forwards;
+    z-index: 6;
+  }
+
+  .tip {
+    max-width: 760px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .hidden { display: none !important; }
+
+  .file-fallback {
+    padding: 28px 16px;
+    text-align: center;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.8;
+  }
+  .file-fallback input { margin-top: 10px; }
 </style>
 </head>
 <body>
 
-<h1>🇫🇷 法国邮编舒尔特方格</h1>
+<h1>🇫🇷 法国邮编地图舒尔特方格</h1>
 
-<div class="panel">
-  <select id="size">
-    <option value="3">3×3（简单）</option>
-    <option value="4">4×4（中等）</option>
-    <option value="5" selected>5×5（经典）</option>
+<div class="toolbar">
+  <select id="level">
+    <option value="9">简单：9 个邮编</option>
+    <option value="16" selected>中等：16 个邮编</option>
+    <option value="25">困难：25 个邮编</option>
+    <option value="50">专家：50 个邮编</option>
   </select>
+
   <select id="mode">
-    <option value="seq">传统模式：按 1→N 点击</option>
-    <option value="postal" selected>邮编模式：按邮编升序点击</option>
+    <option value="asc" selected>邮编升序挑战</option>
+    <option value="random">随机报号挑战</option>
+    <option value="free">自由探索模式</option>
   </select>
-  <button class="primary" id="restart">重新开始</button>
+
+  <button class="primary" id="restartBtn">重新开始</button>
+
+  <label class="file-btn">
+    更换地图图片
+    <input type="file" id="imgFile" accept="image/*" class="hidden">
+  </label>
 </div>
 
-<div class="stats">
-  <div>时间：<span id="time">0.0</span>s</div>
-  <div>错误：<span id="err">0</span></div>
-  <div>目标：<span id="target">-</span></div>
+<div class="hud">
+  <div>时间：<span class="num" id="timeEl">0.0</span>s</div>
+  <div>错误：<span class="num" id="errEl">0</span></div>
+  <div>进度：<span class="num" id="progEl">0/16</span></div>
+  <div>目标：<span class="target" id="targetEl">-</span></div>
 </div>
 
-<div id="grid"></div>
+<div class="stage-wrap">
+  <div class="map-stage" id="mapStage">
+    <img id="mapImg" alt="法国邮编地图">
+    <div class="click-layer" id="clickLayer"></div>
+    <div id="markLayer"></div>
+
+    <div class="file-fallback" id="fallback">
+      未找到地图图片 <code>france-map.jpg</code> / <code>france-map.png</code><br>
+      请选择你上传的那张法国邮编原图：
+      <br>
+      <input type="file" id="fallbackFile" accept="image/*">
+    </div>
+  </div>
+</div>
+
 <div class="tip">
-  提示：邮编模式下，每次按当前最小未点击邮编顺序查找。配色对应地图大区色块（橙/黄绿/青/绿/蓝）。
+  玩法：按目标顺序，在地图上找到对应编号的省份并点击。
+  地图包含法国本土 01–95（不含科西嘉 20）。巴黎周边（75/92/93/94）较小，已做就近圆心判定。
 </div>
 
 <script>
-// 法国本土省份邮编前两位（不含20科西嘉）
-const POSTALS = [];
-for (let i = 1; i <= 95; i++) {
-  if (i !== 20) POSTALS.push(String(i).padStart(2, '0'));
-}
+// =========================================================
+// 1. 省份数据：编号 + 中文名（方便提示） + 在原图上的百分比圆心
+//    坐标按原图 798×841 比例估算，使用百分比自适应缩放
+// =========================================================
+const PROVINCES = [
+  { code: "01", name: "安省", x: 74.5, y: 49.5 },
+  { code: "02", name: "埃纳省", x: 60.0, y: 15.5 },
+  { code: "03", name: "阿列省", x: 54.5, y: 48.0 },
+  { code: "04", name: "上普罗旺斯阿尔卑斯", x: 77.0, y: 70.0 },
+  { code: "05", name: "上阿尔卑斯", x: 79.0, y: 65.0 },
+  { code: "06", name: "滨海阿尔卑斯", x: 84.0, y: 75.0 },
+  { code: "07", name: "阿尔代什", x: 66.0, y: 64.5 },
+  { code: "08", name: "阿登省", x: 66.0, y: 16.5 },
+  { code: "09", name: "阿列日", x: 43.0, y: 83.0 },
+  { code: "10", name: "奥布省", x: 62.0, y: 30.0 },
+  { code: "11", name: "奥德省", x: 51.0, y: 83.0 },
+  { code: "12", name: "阿韦龙", x: 49.0, y: 69.5 },
+  { code: "13", name: "罗讷河口", x: 65.0, y: 80.5 },
+  { code: "14", name: "卡尔瓦多斯", x: 31.5, y: 20.0 },
+  { code: "15", name: "康塔尔", x: 52.5, y: 63.5 },
+  { code: "16", name: "夏朗德", x: 32.0, y: 53.5 },
+  { code: "17", name: "滨海夏朗德", x: 25.0, y: 52.5 },
+  { code: "18", name: "谢尔省", x: 51.5, y: 41.0 },
+  { code: "19", name: "科雷兹", x: 47.0, y: 59.0 },
+  { code: "21", name: "科多尔", x: 63.0, y: 37.5 },
+  { code: "22", name: "阿摩尔滨海", x: 18.0, y: 28.5 },
+  { code: "23", name: "克勒兹", x: 46.0, y: 51.0 },
+  { code: "24", name: "多尔多涅", x: 37.0, y: 59.5 },
+  { code: "25", name: "杜省", x: 80.0, y: 40.0 },
+  { code: "26", name: "德龙省", x: 69.5, y: 68.0 },
+  { code: "27", name: "厄尔省", x: 41.0, y: 20.5 },
+  { code: "28", name: "厄尔-卢瓦", x: 41.5, y: 26.0 },
+  { code: "29", name: "菲尼斯泰尔", x: 7.5, y: 27.0 },
+  { code: "30", name: "加尔省", x: 62.0, y: 76.5 },
+  { code: "31", name: "上加龙", x: 38.0, y: 78.5 },
+  { code: "32", name: "热尔省", x: 35.0, y: 73.5 },
+  { code: "33", name: "吉伦特", x: 28.0, y: 63.5 },
+  { code: "34", name: "埃罗省", x: 56.0, y: 79.5 },
+  { code: "35", name: "伊勒-维莱讷", x: 25.0, y: 30.5 },
+  { code: "36", name: "安德尔省", x: 44.5, y: 43.5 },
+  { code: "37", name: "安德尔-卢瓦尔", x: 39.0, y: 40.5 },
+  { code: "38", name: "伊泽尔", x: 74.0, y: 56.5 },
+  { code: "39", name: "汝拉省", x: 73.5, y: 43.5 },
+  { code: "40", name: "朗德省", x: 28.0, y: 73.0 },
+  { code: "41", name: "卢瓦-谢尔", x: 44.0, y: 37.5 },
+  { code: "42", name: "卢瓦尔省", x: 61.5, y: 53.5 },
+  { code: "43", name: "上卢瓦尔", x: 57.0, y: 60.0 },
+  { code: "44", name: "卢瓦尔-大西洋", x: 20.0, y: 39.5 },
+  { code: "45", name: "卢瓦雷", x: 49.0, y: 34.5 },
+  { code: "46", name: "洛特省", x: 42.0, y: 66.5 },
+  { code: "47", name: "洛特-加龙", x: 36.0, y: 67.5 },
+  { code: "48", name: "洛泽尔", x: 58.0, y: 66.5 },
+  { code: "49", name: "曼恩-卢瓦尔", x: 31.5, y: 38.0 },
+  { code: "50", name: "芒什省", x: 24.5, y: 22.0 },
+  { code: "51", name: "马恩省", x: 60.5, y: 25.5 },
+  { code: "52", name: "上马恩", x: 67.0, y: 31.5 },
+  { code: "53", name: "马耶讷", x: 30.0, y: 30.5 },
+  { code: "54", name: "默尔特-摩泽尔", x: 74.5, y: 25.5 },
+  { code: "55", name: "默兹省", x: 70.5, y: 21.5 },
+  { code: "56", name: "莫尔比昂", x: 17.0, y: 34.0 },
+  { code: "57", name: "摩泽尔", x: 79.0, y: 21.5 },
+  { code: "58", name: "涅夫勒", x: 56.0, y: 43.5 },
+  { code: "59", name: "北部省", x: 57.0, y: 7.0 },
+  { code: "60", name: "瓦兹省", x: 50.5, y: 17.5 },
+  { code: "61", name: "奥恩省", x: 34.0, y: 24.0 },
+  { code: "62", name: "加来海峡", x: 47.5, y: 6.5 },
+  { code: "63", name: "多姆山", x: 49.0, y: 55.5 },
+  { code: "64", name: "大西洋比利牛斯", x: 28.0, y: 82.0 },
+  { code: "65", name: "上比利牛斯", x: 35.0, y: 83.0 },
+  { code: "66", name: "东比利牛斯", x: 51.0, y: 88.0 },
+  { code: "67", name: "下莱茵", x: 86.0, y: 25.5 },
+  { code: "68", name: "上莱茵", x: 84.0, y: 33.5 },
+  { code: "69", name: "罗讷省", x: 65.5, y: 51.5 },
+  { code: "70", name: "上索恩", x: 75.5, y: 36.0 },
+  { code: "71", name: "索恩-卢瓦尔", x: 64.0, y: 45.5 },
+  { code: "72", name: "萨尔特", x: 36.5, y: 31.0 },
+  { code: "73", name: "萨瓦省", x: 79.0, y: 56.5 },
+  { code: "74", name: "上萨瓦", x: 80.0, y: 51.5 },
+  { code: "75", name: "巴黎", x: 48.5, y: 26.6 },
+  { code: "76", name: "滨海塞纳", x: 40.5, y: 15.0 },
+  { code: "77", name: "塞纳-马恩", x: 54.0, y: 27.0 },
+  { code: "78", name: "伊夫林", x: 44.2, y: 25.8 },
+  { code: "79", name: "德塞夫勒", x: 31.0, y: 45.5 },
+  { code: "80", name: "索姆省", x: 48.0, y: 12.0 },
+  { code: "81", name: "塔恩省", x: 45.0, y: 77.0 },
+  { code: "82", name: "塔恩-加龙", x: 41.0, y: 72.5 },
+  { code: "83", name: "瓦尔省", x: 74.0, y: 81.0 },
+  { code: "84", name: "沃克吕兹", x: 70.0, y: 76.0 },
+  { code: "85", name: "旺代省", x: 24.5, y: 44.5 },
+  { code: "86", name: "维埃纳", x: 36.5, y: 46.5 },
+  { code: "87", name: "上维埃纳", x: 40.0, y: 51.5 },
+  { code: "88", name: "孚日省", x: 76.0, y: 30.5 },
+  { code: "89", name: "约讷省", x: 58.0, y: 34.0 },
+  { code: "90", name: "贝尔福地区", x: 81.0, y: 35.5 },
+  { code: "91", name: "埃松省", x: 48.0, y: 29.0 },
+  { code: "92", name: "上塞纳", x: 47.6, y: 25.6 },
+  { code: "93", name: "塞纳-圣但尼", x: 49.2, y: 25.6 },
+  { code: "94", name: "马恩河谷", x: 49.0, y: 27.2 },
+  { code: "95", name: "瓦兹河谷", x: 48.0, y: 23.5 }
+];
 
-// 近似还原地图配色分区
-const ORANGE = ['75','77','78','91','92','93','94','95'];
-const BLUE   = ['04','05','06','09','11','64','65','66'];
-const GREEN  = ['07','12','13','26','29','30','31','32','33','34','39','40','43','46','47','48','73','74','81','82','83','84'];
-const LIME   = ['02','08','10','14','18','27','28','36','37','41','45','51','59','60','61','62','72','76','80','89'];
+// 巴黎周边几个很小的省，给较小权重/半径，防止误点
+const SMALL_CODES = new Set(["75", "92", "93", "94", "90"]);
 
-function colorOf(code) {
-  if (ORANGE.includes(code)) return 'var(--orange)';
-  if (BLUE.includes(code))   return 'var(--blue)';
-  if (GREEN.includes(code))  return 'var(--green)';
-  if (LIME.includes(code))   return 'var(--lime)';
-  return 'var(--cyan)';
-}
+// =========================================================
+// 2. 状态与 DOM
+// =========================================================
+const mapStage = document.getElementById("mapStage");
+const mapImg = document.getElementById("mapImg");
+const clickLayer = document.getElementById("clickLayer");
+const markLayer = document.getElementById("markLayer");
+const fallback = document.getElementById("fallback");
 
-let n = 25, mode = 'postal';
-let order = [];      // 正确点击顺序（数字或邮编字符串）
-let clicked = 0, errors = 0;
-let timer = null, startTime = 0, running = false;
+const timeEl = document.getElementById("timeEl");
+const errEl = document.getElementById("errEl");
+const progEl = document.getElementById("progEl");
+const targetEl = document.getElementById("targetEl");
 
-const gridEl = document.getElementById('grid');
-const timeEl = document.getElementById('time');
-const errEl = document.getElementById('err');
-const targetEl = document.getElementById('target');
+let targetList = [];     // 要点的编号列表
+let currentIndex = 0;
+let errors = 0;
+let startTime = 0;
+let timerId = null;
+let running = false;
+let finished = false;
 
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+// =========================================================
+// 3. 图片加载（自动尝试常见文件名，失败则手动选图）
+// =========================================================
+const CANDIDATE_IMAGES = [
+  "france-map.jpg",
+  "france-map.png",
+  "france-map.jpeg",
+  "france-map.webp",
+  "map.jpg",
+  "map.png",
+  "france.jpg",
+  "france.png"
+];
+
+function tryLoadImage(index = 0) {
+  if (index >= CANDIDATE_IMAGES.length) {
+    fallback.classList.remove("hidden");
+    return;
   }
-  return arr;
+  const url = CANDIDATE_IMAGES[index];
+  const test = new Image();
+  test.onload = () => {
+    mapImg.src = url;
+    fallback.classList.add("hidden");
+  };
+  test.onerror = () => tryLoadImage(index + 1);
+  test.src = url + "?t=" + Date.now();
+}
+
+mapImg.onerror = () => {
+  fallback.classList.remove("hidden");
+};
+
+document.getElementById("fallbackFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  mapImg.src = URL.createObjectURL(file);
+  fallback.classList.add("hidden");
+});
+
+document.getElementById("imgFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  mapImg.src = URL.createObjectURL(file);
+  fallback.classList.add("hidden");
+});
+
+tryLoadImage();
+
+// =========================================================
+// 4. 音效（Web Audio，无需音频文件）
+// =========================================================
+let audioCtx = null;
+function beep(freq = 660, duration = 0.08, type = "sine", gainValue = 0.08) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(gainValue, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (_) {}
+}
+function playCorrect() {
+  beep(760, 0.07, "sine", 0.08);
+  setTimeout(() => beep(980, 0.08, "sine", 0.07), 55);
+}
+function playWrong() {
+  beep(180, 0.16, "sawtooth", 0.09);
+}
+function playWin() {
+  [523, 659, 784, 1046].forEach((f, i) => {
+    setTimeout(() => beep(f, 0.14, "sine", 0.08), i * 90);
+  });
+}
+
+// =========================================================
+// 5. 游戏逻辑
+// =========================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getProvinceByCode(code) {
+  return PROVINCES.find(p => p.code === code);
 }
 
 function startGame() {
-  const size = parseInt(document.getElementById('size').value, 10);
-  n = size * size;
-  mode = document.getElementById('mode').value;
-
-  clearInterval(timer);
+  clearInterval(timerId);
   running = false;
-  clicked = 0; errors = 0;
-  timeEl.textContent = '0.0';
-  errEl.textContent = '0';
+  finished = false;
+  errors = 0;
+  currentIndex = 0;
+  startTime = 0;
+  timeEl.textContent = "0.0";
+  errEl.textContent = "0";
+  markLayer.innerHTML = "";
 
-  let cells = [];
+  const mode = document.getElementById("mode").value;
+  const count = parseInt(document.getElementById("level").value, 10);
 
-  if (mode === 'seq') {
-    // 传统：1..N
-    for (let i = 1; i <= n; i++) {
-      cells.push({ key: String(i), main: i, sub: '' });
-    }
-    order = Array.from({length: n}, (_, i) => String(i + 1));
-  } else {
-    // 邮编升序：随机抽 n 个邮编
-    const picked = shuffle([...POSTALS]).slice(0, n);
-    cells = picked.map(code => ({
-      key: code,
-      main: code,
-      sub: 'FR'
-    }));
-    order = [...picked].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  if (mode === "free") {
+    targetList = [];
+    progEl.textContent = "自由探索";
+    targetEl.textContent = "点任意省份";
+    return;
   }
 
-  shuffle(cells);
+  const picked = shuffle(PROVINCES).slice(0, count).map(p => p.code);
 
-  gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-  gridEl.innerHTML = '';
+  if (mode === "asc") {
+    picked.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  }
+  // random 模式保持随机顺序
 
-  cells.forEach(c => {
-    const div = document.createElement('div');
-    div.className = 'cell';
-    div.dataset.key = c.key;
-    div.style.background = mode === 'postal'
-      ? colorOf(c.key)
-      : colorOf(POSTALS[Math.floor(Math.random()*POSTALS.length)]);
-    div.innerHTML = `<div>${c.main}</div><small>${c.sub}</small>`;
-
-    div.addEventListener('click', () => handleClick(div, c.key));
-    gridEl.appendChild(div);
-  });
-
-  targetEl.textContent = order[0];
+  targetList = picked;
+  progEl.textContent = `0/${targetList.length}`;
+  updateTargetDisplay();
 }
 
-function handleClick(el, key) {
-  if (!running) {
-    running = true;
-    startTime = performance.now();
-    timer = setInterval(() => {
-      timeEl.textContent = ((performance.now() - startTime) / 1000).toFixed(1);
-    }, 100);
+function updateTargetDisplay() {
+  if (currentIndex >= targetList.length) {
+    targetEl.textContent = "完成 🎉";
+    return;
+  }
+  const code = targetList[currentIndex];
+  const p = getProvinceByCode(code);
+  targetEl.textContent = p ? `${p.code} ${p.name}` : code;
+}
+
+function ensureTimerStarted() {
+  if (running || finished) return;
+  running = true;
+  startTime = performance.now();
+  timerId = setInterval(() => {
+    timeEl.textContent = ((performance.now() - startTime) / 1000).toFixed(1);
+  }, 100);
+}
+
+function addRing(xPercent, yPercent, className) {
+  const ring = document.createElement("div");
+  ring.className = className;
+  ring.style.left = xPercent + "%";
+  ring.style.top = yPercent + "%";
+  markLayer.appendChild(ring);
+  setTimeout(() => ring.remove(), 520);
+}
+
+function addDoneMark(xPercent, yPercent) {
+  const mark = document.createElement("div");
+  mark.className = "done-mark";
+  mark.style.left = xPercent + "%";
+  mark.style.top = yPercent + "%";
+  mark.textContent = "✓";
+  markLayer.appendChild(mark);
+}
+
+// 根据点击位置找最近的省份（百分比坐标）
+function findNearestProvince(clickXRatio, clickYRatio) {
+  let best = null;
+  let bestScore = Infinity;
+
+  for (const p of PROVINCES) {
+    const dx = clickXRatio - p.x / 100;
+    const dy = clickYRatio - p.y / 100;
+    // 地图宽高比约 798/841，修正 y 轴比例
+    const aspectCompensation = 798 / 841;
+    const dist = Math.sqrt(dx * dx + (dy * aspectCompensation) * (dy * aspectCompensation));
+
+    // 微小省份给一点容差惩罚/权重修正
+    const radius = SMALL_CODES.has(p.code) ? 0.032 : 0.055;
+    if (dist > radius) continue;
+
+    const score = dist / (SMALL_CODES.has(p.code) ? 0.82 : 1.0);
+    if (score < bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+  return best;
+}
+
+clickLayer.addEventListener("click", (e) => {
+  const rect = clickLayer.getBoundingClientRect();
+  const xRatio = (e.clientX - rect.left) / rect.width;
+  const yRatio = (e.clientY - rect.top) / rect.height;
+
+  const mode = document.getElementById("mode").value;
+  const hit = findNearestProvince(xRatio, yRatio);
+
+  // 自由探索模式：点中谁就提示谁
+  if (mode === "free") {
+    if (hit) {
+      targetEl.textContent = `${hit.code} ${hit.name}`;
+      addRing(hit.x, hit.y, "ok-ring");
+      beep(680, 0.06, "sine", 0.06);
+    } else {
+      targetEl.textContent = "未点中省份";
+    }
+    return;
   }
 
-  const expected = order[clicked];
-  if (key === expected) {
-    el.classList.add('done');
-    clicked++;
-    if (clicked === order.length) {
-      clearInterval(timer);
-      running = false;
-      targetEl.textContent = '完成 🎉';
-      timeEl.textContent = ((performance.now() - startTime) / 1000).toFixed(1);
+  if (finished || currentIndex >= targetList.length) return;
+  ensureTimerStarted();
+
+  const expectedCode = targetList[currentIndex];
+  const expectedProvince = getProvinceByCode(expectedCode);
+
+  if (hit && hit.code === expectedCode) {
+    // 正确
+    playCorrect();
+    addRing(expectedProvince.x, expectedProvince.y, "ok-ring");
+    addDoneMark(expectedProvince.x, expectedProvince.y);
+
+    currentIndex++;
+    progEl.textContent = `${currentIndex}/${targetList.length}`;
+
+    if (currentIndex >= targetList.length) {
+      finishGame();
     } else {
-      targetEl.textContent = order[clicked];
+      updateTargetDisplay();
     }
   } else {
+    // 错误
     errors++;
     errEl.textContent = errors;
-    el.classList.remove('wrong');
-    void el.offsetWidth;
-    el.classList.add('wrong');
+    playWrong();
+
+    const rx = hit ? hit.x : xRatio * 100;
+    const ry = hit ? hit.y : yRatio * 100;
+    addRing(rx, ry, "wrong-ring");
   }
+});
+
+function finishGame() {
+  finished = true;
+  running = false;
+  clearInterval(timerId);
+  const total = ((performance.now() - startTime) / 1000).toFixed(1);
+  timeEl.textContent = total;
+  targetEl.textContent = `完成 🎉 ${total}s / 错${errors}`;
+  playWin();
 }
 
-document.getElementById('restart').onclick = startGame;
-document.getElementById('size').onchange = startGame;
-document.getElementById('mode').onchange = startGame;
+document.getElementById("restartBtn").addEventListener("click", startGame);
+document.getElementById("level").addEventListener("change", startGame);
+document.getElementById("mode").addEventListener("change", startGame);
 
+// 初始化
 startGame();
 </script>
 </body>
