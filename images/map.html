@@ -194,11 +194,14 @@
 </div>
 
 <div class="tip">
-  玩法：按目标顺序，在地图上找到对应编号的省份并点击。
-  已修正 17 滨海夏朗德等西部坐标，并改为就近省份吸附判定。
+  玩法：按目标顺序，在地图上找到对应编号的省份并点击。<br>
+  巴黎周边及过小省份（75/92/93/94/90）已从随机出题中排除，避免不好点。
 </div>
 
 <script>
+// =========================================================
+// 1. 省份数据（法国本土 01–95，不含科西嘉 20）
+// =========================================================
 const PROVINCES = [
   { code: "01", name: "安省", x: 74.5, y: 50.5 },
   { code: "02", name: "埃纳省", x: 60.0, y: 16.5 },
@@ -296,10 +299,21 @@ const PROVINCES = [
   { code: "95", name: "瓦兹河谷", x: 48.0, y: 24.0 }
 ];
 
+// 小省份：命中判定时给一点权重修正
 const SMALL_CODES = new Set(["75", "92", "93", "94", "90"]);
-const QUIZ_POOL = PROVINCES.filter(p => !EXCLUDED_FOR_QUIZ.has(p.code));
-const H_OVER_W = 841 / 798; // 原图高/宽 ≈ 1.054
 
+// 出题排除池：巴黎极小省份 + 90，不参与随机出题
+const EXCLUDED_FOR_QUIZ = new Set(["75", "92", "93", "94", "90"]);
+
+// 可出题的省份池（必须在 PROVINCES 定义之后）
+const QUIZ_POOL = PROVINCES.filter(p => !EXCLUDED_FOR_QUIZ.has(p.code));
+
+// 原图高/宽 ≈ 841/798
+const H_OVER_W = 841 / 798;
+
+// =========================================================
+// 2. DOM
+// =========================================================
 const mapStage = document.getElementById("mapStage");
 const mapImg = document.getElementById("mapImg");
 const clickLayer = document.getElementById("clickLayer");
@@ -320,6 +334,9 @@ let timerId = null;
 let running = false;
 let finished = false;
 
+// =========================================================
+// 3. 图片加载
+// =========================================================
 const CANDIDATE_IMAGES = [
   "france-map.jpg",
   "france-map.png",
@@ -382,6 +399,9 @@ debugToggle.addEventListener("change", renderDebugDots);
 
 tryLoadImage();
 
+// =========================================================
+// 4. 音效
+// =========================================================
 let audioCtx = null;
 function beep(freq = 660, duration = 0.08, type = "sine", gainValue = 0.08) {
   try {
@@ -410,6 +430,9 @@ function playWin() {
   });
 }
 
+// =========================================================
+// 5. 游戏逻辑
+// =========================================================
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -445,6 +468,7 @@ function startGame() {
     return;
   }
 
+  // 从排除小省后的 QUIZ_POOL 抽题
   const picked = shuffle(QUIZ_POOL).slice(0, count).map(p => p.code);
 
   if (mode === "asc") {
@@ -493,7 +517,7 @@ function addDoneMark(xPercent, yPercent) {
   markLayer.appendChild(mark);
 }
 
-// 核心修复：全局最近省份吸附 + 正确宽高比 + 小省优先
+// 全局最近省份吸附
 function findNearestProvince(clickXRatio, clickYRatio) {
   let best = null;
   let bestScore = Infinity;
@@ -503,7 +527,6 @@ function findNearestProvince(clickXRatio, clickYRatio) {
     const dy = (clickYRatio - p.y / 100) * H_OVER_W;
     const dist = Math.sqrt(dx * dx + dy * dy);
 
-    // 小省份权重更小，优先命中
     const weight = SMALL_CODES.has(p.code) ? 0.86 : 1.0;
     const score = dist * weight;
 
@@ -513,7 +536,6 @@ function findNearestProvince(clickXRatio, clickYRatio) {
     }
   }
 
-  // 只有点在远离本土的空白/海洋才判 null
   if (bestScore > 0.10) return null;
   return best;
 }
